@@ -1,0 +1,20 @@
+[Unit]
+Description=XX Esports backend (single company, one jar)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 按你的服务器改：用户名、目录、java 路径
+User=xxesports
+Group=xxesports
+WorkingDirectory=/opt/xx-esports
+EnvironmentFile=/opt/xx-esports/.env
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -Dfile.encoding=UTF-8 -jar /opt/xx-esports/server.jar
+Restart=always
+RestartSec=5
+StandardOutput=append:/opt/xx-esports/logs/server.log
+StandardError=append:/opt/xx-esports/logs/server.log
+
+[Install]
+WantedBy=multi-user.target

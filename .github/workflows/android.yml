@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  android-and-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build demo APKs
+        run: ./gradlew :app-client:assembleDebug :app-merchant:assembleDebug --no-daemon
+
+      - name: Build server jar
+        run: ./gradlew -p server bootJar --no-daemon
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-apks
+          path: |
+            app-client/build/outputs/apk/debug/*.apk
+            app-merchant/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload server jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-jar
+          path: server/build/libs/xx-esports-server.jar
+          if-no-files-found: error
